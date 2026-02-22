@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Taj Textiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#c9a96e; --brown:#3a2010; --cream:#fdf8f0;
+  --sidebar:#1a0c04; --panel:#fff; --border:#e8ddd0;
+  --text:#2a1a08; --muted:#8a7060;
+  --green:#27ae60; --red:#e74c3c; --blue:#2980b9; --orange:#e67e22;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Jost',sans-serif; background:#f5ede0; color:var(--text); display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar { width:240px; background:var(--sidebar); min-height:100vh; display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; transition:transform 0.3s; }
+.sidebar-logo { padding:28px 24px 20px; border-bottom:1px solid rgba(201,169,110,0.15); }
+.sidebar-logo h2 { font-family:'Playfair Display',serif; font-size:1.4rem; color:#fdf8f0; }
+.sidebar-logo h2 span { color:var(--gold); }
+.sidebar-logo p { font-size:0.65rem; color:rgba(201,169,110,0.5); letter-spacing:2px; margin-top:3px; }
+.sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+.nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(253,248,240,0.5); cursor:pointer; transition:all 0.2s; font-size:0.85rem; letter-spacing:0.5px; border-left:3px solid transparent; text-decoration:none; }
+.nav-item:hover { background:rgba(201,169,110,0.08); color:rgba(253,248,240,0.8); }
+.nav-item.active { background:rgba(201,169,110,0.12); color:var(--gold); border-left-color:var(--gold); }
+.nav-icon { font-size:1.1rem; width:20px; text-align:center; }
+.sidebar-footer { padding:20px 24px; border-top:1px solid rgba(201,169,110,0.15); }
+.admin-info { font-size:0.72rem; color:rgba(201,169,110,0.5); margin-bottom:10px; }
+.logout-btn { width:100%; background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3); color:#e74c3c; padding:8px; border-radius:3px; cursor:pointer; font-size:0.78rem; font-family:'Jost',sans-serif; transition:all 0.2s; }
+.logout-btn:hover { background:rgba(231,76,60,0.2); }
+
+/* LANG SWITCH */
+.lang-switch { padding:12px 24px; display:flex; gap:4px; flex-wrap:wrap; }
+.ls-btn { font-size:0.62rem; padding:3px 7px; border-radius:10px; border:1px solid rgba(201,169,110,0.2); background:transparent; color:rgba(201,169,110,0.4); cursor:pointer; transition:all 0.2s; }
+.ls-btn.active { background:var(--gold); color:var(--brown); border-color:var(--gold); }
+
+/* MAIN */
+.main { margin-left:240px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+.topbar { background:white; padding:16px 30px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; }
+.page-title { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--brown); }
+.topbar-right { display:flex; align-items:center; gap:14px; }
+.inventory-alert { background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3); color:var(--red); padding:6px 12px; border-radius:20px; font-size:0.72rem; cursor:pointer; }
+
+/* CONTENT */
+.content { padding:28px 30px; flex:1; }
+
+/* STATS CARDS */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat-card { background:white; border-radius:6px; padding:20px; border:1px solid var(--border); position:relative; overflow:hidden; }
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.stat-card.gold::before { background:var(--gold); }
+.stat-card.green::before { background:var(--green); }
+.stat-card.blue::before { background:var(--blue); }
+.stat-card.red::before { background:var(--red); }
+.stat-icon { font-size:1.8rem; margin-bottom:10px; }
+.stat-value { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--brown); }
+.stat-label { font-size:0.72rem; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-top:4px; }
+
+/* PANELS */
+.panel { background:white; border-radius:6px; border:1px solid var(--border); margin-bottom:24px; }
+.panel-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.panel-title { font-family:'Playfair Display',serif; font-size:1.05rem; color:var(--brown); }
+.panel-body { padding:20px; }
+
+/* TABLES */
+table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+th { background:#f5ede0; padding:10px 12px; text-align:left; font-size:0.68rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+td { padding:12px 12px; border-bottom:1px solid var(--border); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fdf8f0; }
+.product-thumb { width:44px; height:44px; border-radius:4px; object-fit:cover; background:#f5ede0; display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
+.product-thumb img { width:100%; height:100%; object-fit:cover; border-radius:4px; }
+
+/* BADGES */
+.badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:0.65rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+.badge-new { background:rgba(41,128,185,0.1); color:var(--blue); }
+.badge-confirmed { background:rgba(39,174,96,0.1); color:var(--green); }
+.badge-processing { background:rgba(230,126,34,0.1); color:var(--orange); }
+.badge-delivered { background:rgba(39,174,96,0.15); color:var(--green); }
+.badge-cancelled { background:rgba(231,76,60,0.1); color:var(--red); }
+.badge-paid { background:rgba(39,174,96,0.1); color:var(--green); }
+.badge-pending { background:rgba(230,126,34,0.1); color:var(--orange); }
+.badge-active { background:rgba(39,174,96,0.1); color:var(--green); }
+.badge-inactive { background:rgba(231,76,60,0.1); color:var(--red); }
+.badge-low { background:rgba(230,126,34,0.12); color:var(--orange); }
+.badge-out { background:rgba(231,76,60,0.1); color:var(--red); }
+
+/* BUTTONS */
+.btn { font-family:'Jost',sans-serif; font-size:0.75rem; font-weight:600; letter-spacing:1px; padding:7px 16px; border-radius:3px; cursor:pointer; border:none; transition:all 0.2s; text-transform:uppercase; }
+.btn-gold { background:var(--gold); color:var(--brown); }
+.btn-gold:hover { background:#b8934e; }
+.btn-sm { padding:5px 10px; font-size:0.68rem; }
+.btn-danger { background:rgba(231,76,60,0.1); color:var(--red); border:1px solid rgba(231,76,60,0.3); }
+.btn-danger:hover { background:var(--red); color:white; }
+.btn-edit { background:rgba(41,128,185,0.1); color:var(--blue); border:1px solid rgba(41,128,185,0.3); }
+.btn-edit:hover { background:var(--blue); color:white; }
+.btn-toggle { background:rgba(39,174,96,0.1); color:var(--green); border:1px solid rgba(39,174,96,0.3); }
+.btn-toggle:hover { background:var(--green); color:white; }
+.action-btns { display:flex; gap:6px; }
+
+/* FORM */
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.form-group { margin-bottom:16px; }
+.form-label { font-size:0.72rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+.form-control { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:3px; font-family:'Jost',sans-serif; font-size:0.88rem; color:var(--text); outline:none; transition:border 0.3s; background:white; }
+.form-control:focus { border-color:var(--gold); }
+select.form-control { cursor:pointer; }
+textarea.form-control { resize:vertical; }
+
+/* SEARCH & FILTER in panel */
+.table-controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.search-input { padding:8px 12px; border:1px solid var(--border); border-radius:3px; font-family:'Jost',sans-serif; font-size:0.82rem; outline:none; width:200px; }
+.search-input:focus { border-color:var(--gold); }
+select.filter-select { padding:8px 12px; border:1px solid var(--border); border-radius:3px; font-size:0.82rem; cursor:pointer; outline:none; font-family:'Jost',sans-serif; }
+
+/* MODAL */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; align-items:center; justify-content:center; padding:20px; }
+.modal-bg.open { display:flex; }
+.modal-box { background:white; border-radius:6px; width:100%; max-width:640px; max-height:90vh; overflow-y:auto; }
+.modal-head { padding:20px 24px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-head h3 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--brown); }
+.modal-close-btn { background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--muted); }
+.modal-form { padding:24px; }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; right:24px; padding:14px 20px; border-radius:4px; font-size:0.82rem; font-weight:500; z-index:999; animation:slideIn 0.3s ease; }
+.toast.success { background:var(--green); color:white; }
+.toast.error { background:var(--red); color:white; }
+@keyframes slideIn { from { transform:translateX(100px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+/* IMAGE UPLOAD */
+.upload-zone { border:2px dashed var(--border); border-radius:4px; padding:24px; text-align:center; cursor:pointer; transition:border 0.3s; }
+.upload-zone:hover { border-color:var(--gold); }
+.upload-preview { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.upload-preview img { width:60px; height:60px; object-fit:cover; border-radius:4px; border:1px solid var(--border); }
+
+/* PAGES */
+.page { display:none; }
+.page.active { display:block; }
+
+/* PAGINATION */
+.pagination { display:flex; gap:6px; justify-content:center; margin-top:16px; }
+.page-btn { padding:6px 12px; border:1px solid var(--border); border-radius:3px; background:white; font-size:0.78rem; cursor:pointer; transition:all 0.2s; }
+.page-btn.active, .page-btn:hover { background:var(--brown); color:var(--gold); border-color:var(--brown); }
+
+/* MOBILE SIDEBAR */
+.sidebar-toggle { display:none; background:var(--brown); color:var(--gold); border:none; padding:8px 12px; font-size:1.2rem; cursor:pointer; border-radius:3px; }
+
+@media (max-width:900px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main { margin-left:0; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .sidebar-toggle { display:block; }
+  .form-row { grid-template-columns:1fr; }
+}
+@media (max-width:540px) {
+  .stats-grid { grid-template-columns:1fr; }
+  .content { padding:16px; }
+  .topbar { padding:12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h2>Taj <span>Textiles</span></h2>
+    <p id="adminPanelLabel">ADMIN PANEL</p>
+  </div>
+
+  <div class="lang-switch">
+    <button class="ls-btn active" onclick="setLang('en',this)">EN</button>
+    <button class="ls-btn" onclick="setLang('kn',this)">ಕನ್ನಡ</button>
+    <button class="ls-btn" onclick="setLang('hi',this)">हिंदी</button>
+    <button class="ls-btn" onclick="setLang('ur',this)">اردو</button>
+    <button class="ls-btn" onclick="setLang('te',this)">తెలుగు</button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard"><span class="nav-icon">📊</span> <span class="nav-label" data-key="dashboard">Dashboard</span></a>
+    <a class="nav-item" onclick="showPage('products')" id="nav-products"><span class="nav-icon">👕</span> <span class="nav-label" data-key="products">Products</span></a>
+    <a class="nav-item" onclick="showPage('orders')" id="nav-orders"><span class="nav-icon">🛍️</span> <span class="nav-label" data-key="orders">Orders</span></a>
+    <a class="nav-item" onclick="showPage('inventory')" id="nav-inventory"><span class="nav-icon">📦</span> <span class="nav-label" data-key="inventory">Inventory</span></a>
+    <a class="nav-item" href="../index.html" target="_blank"><span class="nav-icon">🌐</span> <span data-key="viewSite">View Website</span></a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-info" id="adminEmail">mdyunus4341@gmail.com</div>
+    <button class="logout-btn" onclick="logout()" data-key="logout">Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="inventory-alert" id="alertBadge" onclick="showPage('inventory')" style="display:none;">⚠️ Low Stock</div>
+      <span style="font-size:0.78rem;color:var(--muted);" id="currentTime"></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card gold"><div class="stat-icon">👕</div><div class="stat-value" id="s-products">—</div><div class="stat-label" data-key="totalProducts">Total Products</div></div>
+        <div class="stat-card green"><div class="stat-icon">🛍️</div><div class="stat-value" id="s-orders">—</div><div class="stat-label" data-key="totalOrders">Total Orders</div></div>
+        <div class="stat-card blue"><div class="stat-icon">🆕</div><div class="stat-value" id="s-new">—</div><div class="stat-label" data-key="newOrders">New Orders</div></div>
+        <div class="stat-card red"><div class="stat-icon">📦</div><div class="stat-value" id="s-outstock">—</div><div class="stat-label" data-key="outOfStock">Out of Stock</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" data-key="recentOrders">Recent Orders</div>
+          <button class="btn btn-gold btn-sm" onclick="showPage('orders')" data-key="viewAll">View All</button>
+        </div>
+        <div class="panel-body" style="padding:0;">
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th data-key="orderNo">Order #</th><th data-key="customer">Customer</th><th data-key="amount">Amount</th><th data-key="status">Status</th><th data-key="date">Date</th></tr></thead>
+              <tbody id="recentOrdersTable"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS PAGE -->
+    <div class="page" id="page-products">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" data-key="manageProducts">Manage Products</div>
+          <button class="btn btn-gold" onclick="openAddProduct()" data-key="addProduct">+ Add Product</button>
+        </div>
+        <div class="panel-body">
+          <div class="table-controls" style="margin-bottom:16px;">
+            <input type="text" class="search-input" placeholder="Search products..." id="productSearch" oninput="searchProductsAdmin(this.value)">
+            <select class="filter-select" id="categoryFilter" onchange="loadProductsAdmin()">
+              <option value="">All Categories</option>
+              <option value="kids-wear">Kids Wear</option>
+              <option value="women-wear">Women Wear</option>
+              <option value="men-wear">Men Wear</option>
+              <option value="shirtings">Shirtings</option>
+              <option value="inner-wear">Inner Wear</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Image</th><th data-key="name">Name</th><th data-key="category">Category</th><th data-key="price">Price</th><th data-key="stock">Stock</th><th data-key="status">Status</th><th data-key="actions">Actions</th></tr></thead>
+              <tbody id="productsTable"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="productsPagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS PAGE -->
+    <div class="page" id="page-orders">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" data-key="manageOrders">Manage Orders</div>
+          <div class="table-controls">
+            <input type="text" class="search-input" placeholder="Search by phone..." id="orderSearch" oninput="searchOrdersAdmin(this.value)">
+            <select class="filter-select" id="orderStatusFilter" onchange="loadOrdersAdmin()">
+              <option value="">All Status</option>
+              <option value="new">New</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="processing">Processing</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="panel-body" style="padding:0;">
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th data-key="orderNo">Order #</th><th data-key="customer">Customer</th><th>Phone</th><th data-key="amount">Amount</th><th>Payment</th><th data-key="status">Status</th><th data-key="date">Date</th><th data-key="actions">Actions</th></tr></thead>
+              <tbody id="ordersTable"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="ordersPagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY PAGE -->
+    <div class="page" id="page-inventory">
+      <div class="panel" style="border-top:3px solid var(--red);">
+        <div class="panel-header"><div class="panel-title" style="color:var(--red);">⚠️ <span data-key="outOfStock">Out of Stock</span></div></div>
+        <div class="panel-body" style="padding:0;">
+          <table><thead><tr><th>Product</th><th data-key="category">Category</th><th data-key="price">Price</th><th data-key="actions">Actions</th></tr></thead>
+          <tbody id="outStockTable"><tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="panel" style="border-top:3px solid var(--orange);">
+        <div class="panel-header"><div class="panel-title" style="color:var(--orange);">📉 <span data-key="lowStock">Low Stock (≤5)</span></div></div>
+        <div class="panel-body" style="padding:0;">
+          <table><thead><tr><th>Product</th><th data-key="category">Category</th><th data-key="stock">Stock</th><th data-key="price">Price</th><th data-key="actions">Actions</th></tr></thead>
+          <tbody id="lowStockTable"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div class="modal-bg" id="productModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add Product</h3>
+      <button class="modal-close-btn" onclick="closeProductModal()">✕</button>
+    </div>
+    <div class="modal-form">
+      <input type="hidden" id="editProductId">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" data-key="productName">Product Name *</label>
+          <input type="text" class="form-control" id="pName" placeholder="e.g. Cotton Kurta" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-key="category">Category *</label>
+          <select class="form-control" id="pCategory">
+            <option value="kids-wear">Kids Wear</option>
+            <option value="women-wear">Women Wear</option>
+            <option value="men-wear">Men Wear</option>
+            <option value="shirtings">Shirtings</option>
+            <option value="inner-wear">Inner Wear</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea class="form-control" id="pDesc" rows="3" placeholder="Describe the product..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price (₹) *</label>
+          <input type="number" class="form-control" id="pPrice" placeholder="299" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Original Price (₹)</label>
+          <input type="number" class="form-control" id="pOriginalPrice" placeholder="399" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Stock Quantity *</label>
+          <input type="number" class="form-control" id="pStock" placeholder="50" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fabric</label>
+          <input type="text" class="form-control" id="pFabric" placeholder="e.g. Cotton, Silk">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Sizes (comma separated)</label>
+          <input type="text" class="form-control" id="pSizes" placeholder="S, M, L, XL">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Colors (comma separated)</label>
+          <input type="text" class="form-control" id="pColors" placeholder="Red, Blue, Green">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags (comma separated)</label>
+        <input type="text" class="form-control" id="pTags" placeholder="cotton, kids, summer">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Featured Product</label>
+          <select class="form-control" id="pFeatured">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-control" id="pActive">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Product Images</label>
+        <div class="upload-zone" onclick="document.getElementById('pImages').click()">
+          <div>📷 Click to upload images (max 5, 5MB each)</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">JPG, PNG supported</div>
+        </div>
+        <input type="file" id="pImages" multiple accept="image/*" style="display:none" onchange="previewImages(this)">
+        <div class="upload-preview" id="imagePreview"></div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;padding:12px;" onclick="saveProduct()" id="saveProductBtn">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE ORDER STATUS MODAL -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-head">
+      <h3>Update Order Status</h3>
+      <button class="modal-close-btn" onclick="closeOrderModal()">✕</button>
+    </div>
+    <div class="modal-form">
+      <input type="hidden" id="editOrderId">
+      <div class="form-group">
+        <label class="form-label">Order Status</label>
+        <select class="form-control" id="oStatus">
+          <option value="new">New</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="processing">Processing</option>
+          <option value="ready">Ready</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Status</label>
+        <select class="form-control" id="oPayStatus">
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="failed">Failed</option>
+          <option value="refunded">Refunded</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" style="width:100%;padding:12px;" onclick="updateOrderStatus()">Update Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '../js/config.js'; // loaded below
+const TOKEN = () => localStorage.getItem('taj_token');
+
+// Load config
+const s = document.createElement('script'); s.src = '../js/config.js';
+document.head.appendChild(s);
+s.onload = () => { init(); };
+
+// ── LANGUAGE ────────────────────────────────
+const LANG = {
+  en: { dashboard:'Dashboard', products:'Products', orders:'Orders', inventory:'Inventory', viewSite:'View Website', logout:'Logout', totalProducts:'Total Products', totalOrders:'Total Orders', newOrders:'New Orders', outOfStock:'Out of Stock', recentOrders:'Recent Orders', viewAll:'View All', manageProducts:'Manage Products', addProduct:'+ Add Product', manageOrders:'Manage Orders', lowStock:'Low Stock (≤5)', name:'Name', category:'Category', price:'Price', stock:'Stock', status:'Status', actions:'Actions', customer:'Customer', amount:'Amount', date:'Date', orderNo:'Order #', productName:'Product Name' },
+  kn: { dashboard:'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', products:'ಉತ್ಪನ್ನಗಳು', orders:'ಆರ್ಡರ್‌ಗಳು', inventory:'ಸ್ಟಾಕ್', viewSite:'ವೆಬ್‌ಸೈಟ್', logout:'ಲಾಗ್ ಔಟ್', totalProducts:'ಒಟ್ಟು ಉತ್ಪನ್ನಗಳು', totalOrders:'ಒಟ್ಟು ಆರ್ಡರ್‌ಗಳು', newOrders:'ಹೊಸ ಆರ್ಡರ್‌ಗಳು', outOfStock:'ಸ್ಟಾಕ್ ಇಲ್ಲ', recentOrders:'ಇತ್ತೀಚಿನ ಆರ್ಡರ್‌ಗಳು', viewAll:'ಎಲ್ಲ ನೋಡಿ', manageProducts:'ಉತ್ಪನ್ನ ನಿರ್ವಹಣೆ', addProduct:'+ ಉತ್ಪನ್ನ ಸೇರಿಸಿ', manageOrders:'ಆರ್ಡರ್ ನಿರ್ವಹಣೆ', lowStock:'ಕಡಿಮೆ ಸ್ಟಾಕ್', name:'ಹೆಸರು', category:'ವರ್ಗ', price:'ಬೆಲೆ', stock:'ಸ್ಟಾಕ್', status:'ಸ್ಥಿತಿ', actions:'ಕ್ರಿಯೆಗಳು', customer:'ಗ್ರಾಹಕ', amount:'ಮೊತ್ತ', date:'ದಿನಾಂಕ', orderNo:'ಆರ್ಡರ್ #', productName:'ಉತ್ಪನ್ನ ಹೆಸರು' },
+  hi: { dashboard:'डैशबोर्ड', products:'उत्पाद', orders:'ऑर्डर', inventory:'इन्वेंट्री', viewSite:'वेबसाइट देखें', logout:'लॉगआउट', totalProducts:'कुल उत्पाद', totalOrders:'कुल ऑर्डर', newOrders:'नए ऑर्डर', outOfStock:'स्टॉक खत्म', recentOrders:'हालिया ऑर्डर', viewAll:'सभी देखें', manageProducts:'उत्पाद प्रबंधन', addProduct:'+ उत्पाद जोड़ें', manageOrders:'ऑर्डर प्रबंधन', lowStock:'कम स्टॉक', name:'नाम', category:'श्रेणी', price:'मूल्य', stock:'स्टॉक', status:'स्थिति', actions:'क्रियाएं', customer:'ग्राहक', amount:'राशि', date:'तारीख', orderNo:'ऑर्डर #', productName:'उत्पाद नाम' },
+  ur: { dashboard:'ڈیش بورڈ', products:'مصنوعات', orders:'آرڈر', inventory:'انوینٹری', viewSite:'ویب سائٹ دیکھیں', logout:'لاگ آوٹ', totalProducts:'کل مصنوعات', totalOrders:'کل آرڈر', newOrders:'نئے آرڈر', outOfStock:'اسٹاک ختم', recentOrders:'حالیہ آرڈر', viewAll:'سب دیکھیں', manageProducts:'مصنوعات کا انتظام', addProduct:'+ مصنوعات شامل کریں', manageOrders:'آرڈر کا انتظام', lowStock:'کم اسٹاک', name:'نام', category:'زمرہ', price:'قیمت', stock:'اسٹاک', status:'حالت', actions:'اعمال', customer:'گاہک', amount:'رقم', date:'تاریخ', orderNo:'آرڈر #', productName:'مصنوعات کا نام' },
+  te: { dashboard:'డాష్‌బోర్డ్', products:'ఉత్పత్తులు', orders:'ఆర్డర్లు', inventory:'ఇన్వెంటరీ', viewSite:'వెబ్‌సైట్ చూడండి', logout:'లాగ్ అవుట్', totalProducts:'మొత్తం ఉత్పత్తులు', totalOrders:'మొత్తం ఆర్డర్లు', newOrders:'కొత్త ఆర్డర్లు', outOfStock:'స్టాక్ లేదు', recentOrders:'ఇటీవలి ఆర్డర్లు', viewAll:'అన్నీ చూడండి', manageProducts:'ఉత్పత్తుల నిర్వహణ', addProduct:'+ ఉత్పత్తి జోడించండి', manageOrders:'ఆర్డర్ నిర్వహణ', lowStock:'తక్కువ స్టాక్', name:'పేరు', category:'వర్గం', price:'ధర', stock:'స్టాక్', status:'స్థితి', actions:'చర్యలు', customer:'కస్టమర్', amount:'మొత్తం', date:'తేదీ', orderNo:'ఆర్డర్ #', productName:'ఉత్పత్తి పేరు' }
+};
+
+let currentLang = 'en';
+function setLang(l, btn) {
+  currentLang = l;
+  document.querySelectorAll('.ls-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const t = LANG[l];
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.getAttribute('data-key');
+    if (t[key]) el.textContent = t[key];
+  });
+}
+
+// ── INIT ─────────────────────────────────────
+function init() {
+  if (!localStorage.getItem('taj_token')) { window.location.href = 'login.html'; return; }
+  const admin = JSON.parse(localStorage.getItem('taj_admin') || '{}');
+  document.getElementById('adminEmail').textContent = admin.email || 'Admin';
+  updateClock();
+  setInterval(updateClock, 1000);
+  loadDashboard();
+}
+
+function updateClock() {
+  document.getElementById('currentTime').textContent = new Date().toLocaleString('en-IN');
+}
+
+// ── PAGE NAVIGATION ───────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.getElementById(`nav-${page}`)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = LANG[currentLang][page] || page;
+  document.getElementById('sidebar').classList.remove('open');
+
+  if (page === 'products') loadProductsAdmin();
+  if (page === 'orders') loadOrdersAdmin();
+  if (page === 'inventory') loadInventory();
+}
+
+// ── API HELPER ────────────────────────────────
+async function api(endpoint, method='GET', body=null, isForm=false) {
+  const opts = {
+    method,
+    headers: { Authorization: `Bearer ${TOKEN()}` }
+  };
+  if (body && !isForm) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  if (body && isForm) opts.body = body;
+  const base = typeof CONFIG !== 'undefined' ? CONFIG.API_URL : 'https://taj-textiles-api.onrender.com/api';
+  const res = await fetch(`${base}${endpoint}`, opts);
+  return res.json();
+}
+
+// ── DASHBOARD ─────────────────────────────────
+async function loadDashboard() {
+  try {
+    const data = await api('/dashboard/stats');
+    if (!data.success) return;
+    document.getElementById('s-products').textContent = data.stats.products.total;
+    document.getElementById('s-orders').textContent = data.stats.orders.total;
+    document.getElementById('s-new').textContent = data.stats.orders.new;
+    document.getElementById('s-outstock').textContent = data.stats.products.outOfStock;
+
+    if (data.stats.products.outOfStock > 0) {
+      document.getElementById('alertBadge').style.display = 'block';
+      document.getElementById('alertBadge').textContent = `⚠️ ${data.stats.products.outOfStock} Out of Stock`;
+    }
+
+    const tbody = document.getElementById('recentOrdersTable');
+    tbody.innerHTML = data.recentOrders.map(o => `
+      <tr>
+        <td><strong>${o.orderNumber}</strong></td>
+        <td>${o.customer?.name || '—'}</td>
+        <td>₹${o.finalAmount?.toLocaleString('en-IN')}</td>
+        <td><span class="badge badge-${o.orderStatus}">${o.orderStatus}</span></td>
+        <td>${new Date(o.createdAt).toLocaleDateString('en-IN')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No orders yet</td></tr>';
+
+  } catch(e) {
+    document.getElementById('s-products').textContent = '—';
+    document.getElementById('s-orders').textContent = '—';
+    document.getElementById('s-new').textContent = '—';
+    document.getElementById('s-outstock').textContent = '—';
+    document.getElementById('recentOrdersTable').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Connect backend to see data</td></tr>';
+  }
+}
+
+// ── PRODUCTS ADMIN ─────────────────────────────
+let prodPage = 1, prodSearch = '';
+async function loadProductsAdmin() {
+  const cat = document.getElementById('categoryFilter').value;
+  let url = `/products?page=${prodPage}&limit=15`;
+  if (cat) url += `&category=${cat}`;
+  if (prodSearch) url += `&search=${prodSearch}`;
+
+  document.getElementById('productsTable').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">Loading...</td></tr>';
+
+  try {
+    const data = await api(url);
+    if (!data.success) throw new Error();
+
+    const icons = {'kids-wear':'👶','women-wear':'👗','men-wear':'👔','shirtings':'🧵','inner-wear':'🩲'};
+    document.getElementById('productsTable').innerHTML = data.products.map(p => `
+      <tr>
+        <td><div class="product-thumb">${p.images?.[0] ? `<img src="${p.images[0].url}" alt="">` : icons[p.category]||'👕'}</div></td>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category?.replace('-',' ')}</td>
+        <td>₹${p.price?.toLocaleString('en-IN')} ${p.originalPrice > p.price ? `<br><small style="text-decoration:line-through;color:var(--muted);">₹${p.originalPrice}</small>` : ''}</td>
+        <td><span class="badge ${p.stock === 0 ? 'badge-out' : p.stock <= 5 ? 'badge-low' : 'badge-active'}">${p.stock}</span></td>
+        <td><span class="badge ${p.isActive ? 'badge-active' : 'badge-inactive'}">${p.isActive ? 'Active' : 'Inactive'}</span></td>
+        <td><div class="action-btns">
+          <button class="btn btn-sm btn-edit" onclick='openEditProduct(${JSON.stringify(p)})'>Edit</button>
+          <button class="btn btn-sm btn-toggle" onclick="toggleProduct('${p._id}')">Toggle</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p._id}','${p.name}')">Delete</button>
+        </div></td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No products found</td></tr>';
+
+    // Pagination
+    const pages = data.pages || 1;
+    document.getElementById('productsPagination').innerHTML = Array.from({length:pages},(_,i) =>
+      `<button class="page-btn ${i+1===prodPage?'active':''}" onclick="prodPage=${i+1};loadProductsAdmin()">${i+1}</button>`
+    ).join('');
+
+  } catch(e) {
+    document.getElementById('productsTable').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Connect backend to load products</td></tr>';
+  }
+}
+
+let searchProdTimeout;
+function searchProductsAdmin(val) {
+  clearTimeout(searchProdTimeout);
+  searchProdTimeout = setTimeout(() => { prodSearch = val; prodPage = 1; loadProductsAdmin(); }, 400);
+}
+
+// ── PRODUCT CRUD ──────────────────────────────
+function openAddProduct() {
+  document.getElementById('modalTitle').textContent = 'Add Product';
+  document.getElementById('editProductId').value = '';
+  ['pName','pDesc','pPrice','pOriginalPrice','pStock','pFabric','pSizes','pColors','pTags'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pCategory').value = 'kids-wear';
+  document.getElementById('pFeatured').value = 'false';
+  document.getElementById('pActive').value = 'true';
+  document.getElementById('imagePreview').innerHTML = '';
+  document.getElementById('productModal').classList.add('open');
+}
+
+function openEditProduct(p) {
+  document.getElementById('modalTitle').textContent = 'Edit Product';
+  document.getElementById('editProductId').value = p._id;
+  document.getElementById('pName').value = p.name || '';
+  document.getElementById('pDesc').value = p.description || '';
+  document.getElementById('pPrice').value = p.price || '';
+  document.getElementById('pOriginalPrice').value = p.originalPrice || '';
+  document.getElementById('pStock').value = p.stock || '';
+  document.getElementById('pFabric').value = p.fabric || '';
+  document.getElementById('pSizes').value = (p.sizes || []).join(', ');
+  document.getElementById('pColors').value = (p.colors || []).join(', ');
+  document.getElementById('pTags').value = (p.tags || []).join(', ');
+  document.getElementById('pCategory').value = p.category || 'kids-wear';
+  document.getElementById('pFeatured').value = p.isFeatured ? 'true' : 'false';
+  document.getElementById('pActive').value = p.isActive ? 'true' : 'false';
+  document.getElementById('imagePreview').innerHTML = (p.images||[]).map(i=>`<img src="${i.url}" alt="">`).join('');
+  document.getElementById('productModal').classList.add('open');
+}
+
+function closeProductModal() { document.getElementById('productModal').classList.remove('open'); }
+
+async function saveProduct() {
+  const id = document.getElementById('editProductId').value;
+  const btn = document.getElementById('saveProductBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+
+  const fd = new FormData();
+  fd.append('name', document.getElementById('pName').value);
+  fd.append('description', document.getElementById('pDesc').value);
+  fd.append('price', document.getElementById('pPrice').value);
+  fd.append('originalPrice', document.getElementById('pOriginalPrice').value || 0);
+  fd.append('stock', document.getElementById('pStock').value);
+  fd.append('category', document.getElementById('pCategory').value);
+  fd.append('fabric', document.getElementById('pFabric').value);
+  fd.append('isFeatured', document.getElementById('pFeatured').value);
+  fd.append('isActive', document.getElementById('pActive').value);
+
+  const sizes = document.getElementById('pSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const colors = document.getElementById('pColors').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const tags = document.getElementById('pTags').value.split(',').map(s=>s.trim()).filter(Boolean);
+  fd.append('sizes', JSON.stringify(sizes));
+  fd.append('colors', JSON.stringify(colors));
+  fd.append('tags', JSON.stringify(tags));
+
+  const files = document.getElementById('pImages').files;
+  for (let f of files) fd.append('images', f);
+
+  try {
+    const data = id ? await api(`/products/${id}`, 'PUT', fd, true) : await api('/products', 'POST', fd, true);
+    if (data.success) {
+      showToast(data.message, 'success');
+      closeProductModal();
+      loadProductsAdmin();
+    } else throw new Error(data.message);
+  } catch(e) {
+    showToast(e.message || 'Failed to save product', 'error');
+  } finally {
+    btn.textContent = 'Save Product'; btn.disabled = false;
+  }
+}
+
+async function deleteProduct(id, name) {
+  if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  try {
+    const data = await api(`/products/${id}`, 'DELETE');
+    if (data.success) { showToast('Product deleted', 'success'); loadProductsAdmin(); }
+    else throw new Error(data.message);
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function toggleProduct(id) {
+  try {
+    const data = await api(`/products/${id}/toggle`, 'PATCH');
+    if (data.success) { showToast(data.message, 'success'); loadProductsAdmin(); }
+  } catch(e) { showToast('Failed to toggle', 'error'); }
+}
+
+function previewImages(input) {
+  const preview = document.getElementById('imagePreview');
+  preview.innerHTML = '';
+  Array.from(input.files).forEach(f => {
+    const reader = new FileReader();
+    reader.onload = e => { const img = document.createElement('img'); img.src = e.target.result; preview.appendChild(img); };
+    reader.readAsDataURL(f);
+  });
+}
+
+// ── ORDERS ADMIN ──────────────────────────────
+let orderPage = 1, orderSearch = '';
+async function loadOrdersAdmin() {
+  const status = document.getElementById('orderStatusFilter').value;
+  let url = `/orders?page=${orderPage}&limit=15`;
+  if (status) url += `&status=${status}`;
+  if (orderSearch) url += `&search=${orderSearch}`;
+
+  try {
+    const data = await api(url);
+    document.getElementById('ordersTable').innerHTML = (data.orders || []).map(o => `
+      <tr>
+        <td><strong>${o.orderNumber}</strong></td>
+        <td>${o.customer?.name || '—'}</td>
+        <td><a href="tel:${o.customer?.phone}" style="color:var(--blue);">${o.customer?.phone || '—'}</a></td>
+        <td>₹${o.finalAmount?.toLocaleString('en-IN')}</td>
+        <td><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span><br><small>${o.paymentMethod}</small></td>
+        <td><span class="badge badge-${o.orderStatus}">${o.orderStatus}</span></td>
+        <td>${new Date(o.createdAt).toLocaleDateString('en-IN')}</td>
+        <td><button class="btn btn-sm btn-edit" onclick="openOrderModal('${o._id}','${o.orderStatus}','${o.paymentStatus}')">Update</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No orders found</td></tr>';
+  } catch(e) {
+    document.getElementById('ordersTable').innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Connect backend to load orders</td></tr>';
+  }
+}
+
+let searchOrderTimeout;
+function searchOrdersAdmin(val) {
+  clearTimeout(searchOrderTimeout);
+  searchOrderTimeout = setTimeout(() => { orderSearch = val; orderPage = 1; loadOrdersAdmin(); }, 400);
+}
+
+function openOrderModal(id, status, payStatus) {
+  document.getElementById('editOrderId').value = id;
+  document.getElementById('oStatus').value = status;
+  document.getElementById('oPayStatus').value = payStatus;
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function closeOrderModal() { document.getElementById('orderModal').classList.remove('open'); }
+
+async function updateOrderStatus() {
+  const id = document.getElementById('editOrderId').value;
+  try {
+    const data = await api(`/orders/${id}/status`, 'PATCH', {
+      orderStatus: document.getElementById('oStatus').value,
+      paymentStatus: document.getElementById('oPayStatus').value
+    });
+    if (data.success) { showToast('Order updated!', 'success'); closeOrderModal(); loadOrdersAdmin(); }
+    else throw new Error(data.message);
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+// ── INVENTORY ─────────────────────────────────
+async function loadInventory() {
+  try {
+    const data = await api('/dashboard/inventory');
+    const icons = {'kids-wear':'👶','women-wear':'👗','men-wear':'👔','shirtings':'🧵','inner-wear':'🩲'};
+
+    document.getElementById('outStockTable').innerHTML = (data.outOfStock || []).map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category?.replace('-',' ')}</td>
+        <td>₹${p.price?.toLocaleString('en-IN')}</td>
+        <td><button class="btn btn-sm btn-edit" onclick="showPage('products')">Update Stock</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">✅ No out-of-stock items!</td></tr>';
+
+    document.getElementById('lowStockTable').innerHTML = (data.lowStock || []).map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category?.replace('-',' ')}</td>
+        <td><span class="badge badge-low">${p.stock} left</span></td>
+        <td>₹${p.price?.toLocaleString('en-IN')}</td>
+        <td><button class="btn btn-sm btn-edit" onclick="showPage('products')">Restock</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">✅ All items well stocked!</td></tr>';
+  } catch(e) {
+    document.getElementById('outStockTable').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Connect backend to load data</td></tr>';
+    document.getElementById('lowStockTable').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Connect backend to load data</td></tr>';
+  }
+}
+
+// ── AUTH ──────────────────────────────────────
+function logout() {
+  localStorage.removeItem('taj_token');
+  localStorage.removeItem('taj_admin');
+  window.location.href = 'login.html';
+}
+
+// ── TOAST ─────────────────────────────────────
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// Close modals on bg click
+document.getElementById('productModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeProductModal(); });
+document.getElementById('orderModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeOrderModal(); });
+</script>
+</body>
+</html>

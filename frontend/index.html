@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Taj Textiles — Quality clothes for the whole family. Kids wear, Women wear, Men wear, Shirtings and Inner wear in Shidlaghatta, Chickballapur.">
+<meta name="keywords" content="Taj Textiles, Shidlaghatta, clothes, textiles, kids wear, women wear, men wear, Chickballapur">
+<title>Taj Textiles — Quality Clothes for Every Occasion</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">Taj <span>Textiles</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="admin/login.html" class="nav-admin">Admin</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#home" onclick="toggleMenu()">Home</a>
+  <a href="#products" onclick="toggleMenu()">Products</a>
+  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+  <a href="admin/login.html">Admin Panel</a>
+</div>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-content">
+    <div class="hero-kannada">ತಾಜ್ ಟೆಕ್ಸ್‌ಟೈಲ್ಸ್ — ಶಿಡ್ಲಘಟ್ಟ</div>
+    <h1>Where Style<br>Meets <span>Quality</span></h1>
+    <p class="hero-tagline">Your family's complete clothing destination</p>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">From vibrant kidswear to elegant women's fashion, from classic men's wear to premium shirtings — everything your family needs, all under one roof in Shidlaghatta.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">Explore Collection</a>
+      <a href="#contact" class="btn-outline">Visit Our Store</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-cards">
+      <div class="hero-card"><div class="hero-card-icon">👶</div><div class="hero-card-name">Kids Wear</div></div>
+      <div class="hero-card"><div class="hero-card-icon">👗</div><div class="hero-card-name">Women Wear</div></div>
+      <div class="hero-card"><div class="hero-card-icon">👔</div><div class="hero-card-name">Men Wear</div></div>
+      <div class="hero-card"><div class="hero-card-icon">🧵</div><div class="hero-card-name">Shirtings</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Kids Wear</span>
+    <span class="marquee-item">Women Wear</span>
+    <span class="marquee-item">Men Wear</span>
+    <span class="marquee-item">Shirtings</span>
+    <span class="marquee-item">Inner Wear</span>
+    <span class="marquee-item">ಗುಣಮಟ್ಟದ ಬಟ್ಟೆ</span>
+    <span class="marquee-item">उच्च गुणवत्ता</span>
+    <span class="marquee-item">Kids Wear</span>
+    <span class="marquee-item">Women Wear</span>
+    <span class="marquee-item">Men Wear</span>
+    <span class="marquee-item">Shirtings</span>
+    <span class="marquee-item">Inner Wear</span>
+    <span class="marquee-item">ಗುಣಮಟ್ಟದ ಬಟ್ಟೆ</span>
+    <span class="marquee-item">उच्च गुणवत्ता</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-tag">// Our Collection</div>
+  <h2 class="section-title">Everything Your <em>Family</em> Needs</h2>
+  <div class="section-line"></div>
+
+  <!-- Category Filter -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('all', this)">All</button>
+    <button class="filter-btn" onclick="filterProducts('kids-wear', this)">👶 Kids Wear</button>
+    <button class="filter-btn" onclick="filterProducts('women-wear', this)">👗 Women Wear</button>
+    <button class="filter-btn" onclick="filterProducts('men-wear', this)">👔 Men Wear</button>
+    <button class="filter-btn" onclick="filterProducts('shirtings', this)">🧵 Shirtings</button>
+    <button class="filter-btn" onclick="filterProducts('inner-wear', this)">🩲 Inner Wear</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search products..." oninput="searchProducts(this.value)">
+    <span class="search-icon">🔍</span>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid" id="productsGrid">
+    <div class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+  </div>
+
+  <!-- Load More -->
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+    <button class="btn-outline-dark" onclick="loadMore()">Load More Products</button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <div class="section-tag">// About Taj Textiles</div>
+      <h2 class="section-title">Trusted by Families <em>Across</em> Shidlaghatta</h2>
+      <div class="section-line"></div>
+      <p class="section-desc">At Taj Textiles, we believe every family deserves quality clothing at fair prices. Located in E. Thimmasandra, we serve the Shidlaghatta community with warmth and personal care.</p>
+      <div class="about-features">
+        <div class="feature-card reveal"><div class="feature-icon">✨</div><div class="feature-title">Quality First</div><p class="feature-desc">Handpicked fabrics and stitching for your family.</p></div>
+        <div class="feature-card reveal reveal-delay-1"><div class="feature-icon">💰</div><div class="feature-title">Fair Prices</div><p class="feature-desc">Best value clothing in the Shidlaghatta region.</p></div>
+        <div class="feature-card reveal reveal-delay-2"><div class="feature-icon">👨‍👩‍👧‍👦</div><div class="feature-title">Family Store</div><p class="feature-desc">Everything for everyone under one roof.</p></div>
+        <div class="feature-card reveal reveal-delay-3"><div class="feature-icon">🤝</div><div class="feature-title">Personal Service</div><p class="feature-desc">We know our customers. Come experience it.</p></div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="about-big-card">
+        <div class="about-big-card-text">
+          <div class="about-year">TAJ</div>
+          <p class="about-tagline-big">"Where every family finds their perfect fit"</p>
+          <div class="about-kannada-big">ಉತ್ತಮ ಗುಣಮಟ್ಟ • ನ್ಯಾಯಯುತ ಬೆಲೆ</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Products</span></div>
+          <div class="stat"><span class="stat-num">7</span><span class="stat-label">Days Open</span></div>
+          <div class="stat"><span class="stat-num">14.5</span><span class="stat-label">Hrs / Day</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="section-tag">// Find Us</div>
+  <h2 class="section-title contact-title">Come Visit <em>Our Store</em></h2>
+  <div class="section-line"></div>
+
+  <div class="contact-grid">
+    <div class="contact-cards">
+      <div class="contact-card reveal">
+        <div class="contact-card-icon">📍</div>
+        <div>
+          <div class="contact-card-title">Address</div>
+          <div class="contact-card-value">E. Thimmasandra,<br>Shidlaghatta Taluk,<br>Chickballapur District, Karnataka</div>
+        </div>
+      </div>
+      <div class="contact-card reveal reveal-delay-1">
+        <div class="contact-card-icon">📞</div>
+        <div>
+          <div class="contact-card-title">Phone / WhatsApp</div>
+          <div class="contact-card-value"><a href="tel:+919663302535">+91 96633 02535</a></div>
+        </div>
+      </div>
+      <div class="contact-card reveal reveal-delay-2">
+        <div class="contact-card-icon">🕐</div>
+        <div>
+          <div class="contact-card-title">Store Hours</div>
+          <div class="contact-card-value">Every Day: 7:30 AM – 10:00 PM<br><span class="open-badge">Open 7 days a week</span></div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="contact-form-wrap reveal reveal-delay-3">
+        <div class="contact-card-title" style="margin-bottom:14px;">📩 Send Us a Message</div>
+        <form id="contactForm" onsubmit="submitContact(event)">
+          <div class="form-group">
+            <input type="text" id="cf-name" placeholder="Your Name *" required>
+          </div>
+          <div class="form-group">
+            <input type="tel" id="cf-phone" placeholder="Your Phone Number *" required>
+          </div>
+          <div class="form-group">
+            <input type="email" id="cf-email" placeholder="Email (optional)">
+          </div>
+          <div class="form-group">
+            <textarea id="cf-message" placeholder="Your Message *" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary" id="cf-submit">Send Message</button>
+          <div id="cf-status" class="form-status"></div>
+        </form>
+      </div>
+
+      <a href="https://wa.me/919663302535?text=Hello%20Taj%20Textiles!%20I%20would%20like%20to%20know%20more." class="whatsapp-btn reveal" target="_blank">
+        <span>💬</span> Chat on WhatsApp
+      </a>
+    </div>
+
+    <div class="reveal reveal-delay-1">
+      <div class="map-box">
+        <div class="map-pin">📍</div>
+        <div class="map-text">Taj Textiles<br>E. Thimmasandra, Shidlaghatta</div>
+        <div class="map-sub">Chickballapur District, Karnataka</div>
+        <a href="https://maps.google.com/?q=Shidlaghatta+Chickballapur+Karnataka" target="_blank" class="map-link">Open in Google Maps →</a>
+      </div>
+      <div class="quick-info">
+        <div class="quick-info-title">Quick Info</div>
+        <div class="quick-info-item">🏪 Walk-in store — no appointment needed</div>
+        <div class="quick-info-item">💳 Cash & Online Payment accepted</div>
+        <div class="quick-info-item">🚗 Easy roadside access</div>
+        <div class="quick-info-item">🛍️ Bulk orders welcome</div>
+        <div class="quick-info-item">📦 500+ products in stock</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeProductModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Taj <span>Textiles</span></div>
+    <div class="footer-tagline">Quality Clothes for Every Occasion</div>
+    <div class="footer-text">E. Thimmasandra, Shidlaghatta, Chickballapur, Karnataka</div>
+  </div>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#products">Products</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="footer-text" style="text-align:right;">
+    © 2024 Taj Textiles. All rights reserved.<br>
+    <a href="tel:+919663302535" style="color:var(--gold); text-decoration:none;">+91 96633 02535</a>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a href="https://wa.me/919663302535?text=Hello%20Taj%20Textiles!" class="float-wa" target="_blank" title="Chat on WhatsApp">💬</a>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

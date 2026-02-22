@@ -1,0 +1,234 @@
+# =============================================
+# TAJ TEXTILES — COMPLETE DEPLOYMENT GUIDE
+# =============================================
+# Follow these steps exactly. Total time: ~30 minutes.
+# Everything is FREE.
+
+═══════════════════════════════════════════════
+STEP 1: SETUP GITHUB (5 minutes)
+═══════════════════════════════════════════════
+
+1. Go to github.com → Sign up (free)
+2. Click "New Repository"
+3. Name it: taj-textiles
+4. Click "Create repository"
+5. Upload ALL the files I gave you (drag and drop the entire folder)
+6. Click "Commit changes"
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 2: MONGODB ATLAS — DATABASE (5 minutes)
+═══════════════════════════════════════════════
+
+1. Go to: mongodb.com/atlas
+2. Click "Try Free" → Sign up with Google
+3. Choose FREE tier (M0 - Free Forever)
+4. Region: Select "Asia (Mumbai)" for faster speed
+5. Click "Create Cluster"
+6. Username: tajtextiles
+7. Password: Create a strong password (SAVE IT!)
+8. Click "Create User"
+9. Click "Add My Current IP Address"
+10. Click "Finish and Close"
+
+GET CONNECTION STRING:
+11. Click "Connect" → "Drivers"
+12. Copy the string that looks like:
+    mongodb+srv://tajtextiles:<password>@cluster0.xxxxx.mongodb.net/
+
+13. Replace <password> with your actual password
+14. Add "taj_textiles" at the end:
+    mongodb+srv://tajtextiles:YOURPASSWORD@cluster0.xxxxx.mongodb.net/taj_textiles
+
+SAVE THIS STRING — you need it in Step 3!
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 3: CLOUDINARY — IMAGE STORAGE (3 minutes)
+═══════════════════════════════════════════════
+
+1. Go to: cloudinary.com
+2. Sign up free with Google
+3. Go to Dashboard
+4. Copy these 3 values:
+   - Cloud name (e.g. dxxxxx)
+   - API Key (e.g. 123456789)
+   - API Secret (e.g. abcdef123)
+
+SAVE THESE — you need them in Step 4!
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 4: GMAIL APP PASSWORD (3 minutes)
+═══════════════════════════════════════════════
+
+For mdyunus4341@gmail.com:
+1. Go to: myaccount.google.com
+2. Click "Security"
+3. Enable "2-Step Verification" (if not done)
+4. Search "App passwords"
+5. App name: "Taj Textiles"
+6. Click "Create"
+7. Copy the 16-character password shown (like: abcd efgh ijkl mnop)
+
+SAVE THIS — you need it in Step 5!
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 5: DEPLOY BACKEND ON RENDER (7 minutes)
+═══════════════════════════════════════════════
+
+1. Go to: render.com
+2. Sign up with your GitHub account
+3. Click "New" → "Web Service"
+4. Connect your GitHub repository: taj-textiles
+5. Settings:
+   - Name: taj-textiles-api
+   - Root Directory: backend
+   - Environment: Node
+   - Build Command: npm install
+   - Start Command: node server.js
+   - Instance Type: FREE
+
+6. Click "Environment Variables" → Add these one by one:
+
+   MONGODB_URI     = [paste your MongoDB string from Step 2]
+   JWT_SECRET      = TajTextiles2024SuperSecret
+   ADMIN_EMAIL     = mdyunus4341@gmail.com
+   ADMIN_PASSWORD  = TajTextiles@2024
+   EMAIL_HOST      = smtp.gmail.com
+   EMAIL_PORT      = 587
+   EMAIL_USER      = mdyunus4341@gmail.com
+   EMAIL_PASS      = [paste your Gmail app password from Step 4]
+   CLOUDINARY_CLOUD_NAME = [from Step 3]
+   CLOUDINARY_API_KEY    = [from Step 3]
+   CLOUDINARY_API_SECRET = [from Step 3]
+   RAZORPAY_KEY_ID       = rzp_test_xxx (add later)
+   RAZORPAY_KEY_SECRET   = xxx (add later)
+   FRONTEND_URL    = https://taj-textiles.netlify.app
+
+7. Click "Create Web Service"
+8. Wait 3-5 minutes for deployment
+9. You will get a URL like: https://taj-textiles-api.onrender.com
+
+SAVE THIS URL!
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 6: UPDATE CONFIG FILE (2 minutes)
+═══════════════════════════════════════════════
+
+1. Open file: frontend/js/config.js
+2. Replace this line:
+   API_URL: 'https://taj-textiles-api.onrender.com/api'
+   With YOUR actual Render URL (from Step 5)
+
+3. Also update admin/login.html line:
+   const API = 'https://taj-textiles-api.onrender.com/api';
+   With YOUR actual URL
+
+4. Save files and re-upload to GitHub
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 7: DEPLOY FRONTEND ON NETLIFY (3 minutes)
+═══════════════════════════════════════════════
+
+1. Go to: netlify.com
+2. Sign up free with GitHub
+3. Click "Add new site" → "Import an existing project"
+4. Connect GitHub → Select taj-textiles repo
+5. Settings:
+   - Publish directory: frontend
+   - Leave other settings as is
+6. Click "Deploy site"
+7. You get URL like: https://random-name.netlify.app
+
+CUSTOM NAME (optional):
+8. Site settings → Change site name → taj-textiles
+9. New URL: https://taj-textiles.netlify.app
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 8: RAZORPAY PAYMENTS (10 minutes)
+═══════════════════════════════════════════════
+
+1. Go to: razorpay.com
+2. Sign up with business details
+3. Complete KYC (Aadhaar + PAN + Bank details)
+4. Go to: Settings → API Keys
+5. Click "Generate Test Key" first (for testing)
+6. Copy Key ID and Key Secret
+7. Go to Render → taj-textiles-api → Environment
+8. Update:
+   RAZORPAY_KEY_ID = rzp_test_xxxxxxxx
+   RAZORPAY_KEY_SECRET = xxxxxxxxx
+9. Also update frontend/js/config.js:
+   RAZORPAY_KEY: 'rzp_test_xxxxxxxx'
+
+10. After testing, generate LIVE keys from Razorpay
+    and replace test keys with live keys
+
+Done ✅
+
+═══════════════════════════════════════════════
+STEP 9: ADMIN LOGIN (1 minute)
+═══════════════════════════════════════════════
+
+Your admin panel is at:
+https://taj-textiles.netlify.app/admin/login.html
+
+Login with:
+Email:    mdyunus4341@gmail.com
+Password: TajTextiles@2024
+
+(You set this in Step 5, ADMIN_PASSWORD)
+
+Done ✅
+
+═══════════════════════════════════════════════
+YOUR WEBSITE IS NOW LIVE! 🎉
+═══════════════════════════════════════════════
+
+Frontend:   https://taj-textiles.netlify.app
+Admin:      https://taj-textiles.netlify.app/admin/login.html
+Backend:    https://taj-textiles-api.onrender.com
+
+WHAT TO DO NOW:
+1. Login to admin panel
+2. Add your products with photos
+3. Share your website link with customers
+4. Start receiving WhatsApp orders!
+
+═══════════════════════════════════════════════
+COSTS — EVERYTHING FREE!
+═══════════════════════════════════════════════
+
+MongoDB Atlas    → FREE (512MB storage)
+Render           → FREE (backend, sleeps after 15min inactive)
+Netlify          → FREE (frontend, always fast)
+Cloudinary       → FREE (25GB image storage)
+Razorpay         → FREE (2% per transaction, no monthly fee)
+
+TOTAL MONTHLY COST: ₹0
+
+NOTE: On free Render plan, backend "sleeps" after 15 minutes
+of no traffic. First request after sleep takes ~30 seconds.
+To avoid this, upgrade to Render Starter plan for ₹700/month.
+
+═══════════════════════════════════════════════
+NEED HELP?
+═══════════════════════════════════════════════
+
+WhatsApp: 9663302535
+Email: mdyunus4341@gmail.com
+
+If you get stuck on any step, take a screenshot and
+ask for help. Someone can do all this for you for ₹500-1000.

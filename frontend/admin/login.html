@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Taj Textiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#c9a96e; --brown:#3a2010; --cream:#fdf8f0; --muted:#8a7060; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--brown); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'Jost',sans-serif; background-image: radial-gradient(ellipse at 30% 30%, rgba(201,169,110,0.1), transparent 60%); }
+  .login-box { background:var(--cream); border-radius:8px; padding:48px 40px; width:100%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+  .logo { font-family:'Playfair Display',serif; font-size:2rem; font-weight:900; color:var(--brown); text-align:center; margin-bottom:4px; }
+  .logo span { color:var(--gold); }
+  .subtitle { text-align:center; font-size:0.75rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:36px; }
+  .lang-select { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:28px; }
+  .lang-btn { font-size:0.7rem; padding:4px 10px; border:1px solid rgba(201,169,110,0.4); border-radius:20px; background:transparent; color:var(--muted); cursor:pointer; transition:all 0.2s; }
+  .lang-btn.active, .lang-btn:hover { background:var(--brown); color:var(--gold); border-color:var(--brown); }
+  .form-group { margin-bottom:16px; }
+  label { font-size:0.72rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+  input { width:100%; padding:12px 14px; border:1px solid rgba(201,169,110,0.3); border-radius:3px; font-family:'Jost',sans-serif; font-size:0.9rem; color:var(--brown); background:white; outline:none; transition:border 0.3s; }
+  input:focus { border-color:var(--gold); }
+  .btn-login { width:100%; background:var(--brown); color:var(--gold); font-family:'Jost',sans-serif; font-weight:600; font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; padding:14px; border:none; border-radius:3px; cursor:pointer; transition:all 0.3s; margin-top:8px; }
+  .btn-login:hover { background:#5c3520; }
+  .btn-login:disabled { opacity:0.6; cursor:not-allowed; }
+  .error-msg { background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3); color:#e74c3c; padding:10px 14px; border-radius:3px; font-size:0.82rem; margin-top:12px; display:none; }
+  .back-link { display:block; text-align:center; margin-top:20px; font-size:0.78rem; color:var(--muted); text-decoration:none; transition:color 0.3s; }
+  .back-link:hover { color:var(--brown); }
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="logo">Taj <span>Textiles</span></div>
+  <div class="subtitle" id="adminLabel">Admin Panel</div>
+
+  <!-- Language selector -->
+  <div class="lang-select">
+    <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+    <button class="lang-btn" onclick="setLang('kn',this)">ಕನ್ನಡ</button>
+    <button class="lang-btn" onclick="setLang('hi',this)">हिंदी</button>
+    <button class="lang-btn" onclick="setLang('ur',this)">اردو</button>
+    <button class="lang-btn" onclick="setLang('te',this)">తెలుగు</button>
+  </div>
+
+  <form onsubmit="doLogin(event)">
+    <div class="form-group">
+      <label id="emailLabel">Email Address</label>
+      <input type="email" id="email" placeholder="mdyunus4341@gmail.com" required>
+    </div>
+    <div class="form-group">
+      <label id="passLabel">Password</label>
+      <input type="password" id="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn-login" id="loginBtn">Login to Admin Panel</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </form>
+  <a href="../index.html" class="back-link">← Back to Website</a>
+</div>
+
+<script>
+const API = 'https://taj-textiles-api.onrender.com/api'; // ← Update after deploy
+
+const LABELS = {
+  en: { admin:'Admin Panel', email:'Email Address', pass:'Password', login:'Login to Admin Panel', back:'← Back to Website' },
+  kn: { admin:'ನಿರ್ವಾಹಕ ಫಲಕ', email:'ಇಮೇಲ್ ವಿಳಾಸ', pass:'ಗುಪ್ತಪದ', login:'ಲಾಗಿನ್ ಮಾಡಿ', back:'← ವೆಬ್‌ಸೈಟ್‌ಗೆ ಹಿಂತಿರುಗಿ' },
+  hi: { admin:'व्यवस्थापक पैनल', email:'ईमेल पता', pass:'पासवर्ड', login:'लॉगिन करें', back:'← वेबसाइट पर वापस' },
+  ur: { admin:'ایڈمن پینل', email:'ای میل پتہ', pass:'پاس ورڈ', login:'لاگ ان کریں', back:'← ویب سائٹ پر واپس' },
+  te: { admin:'అడ్మిన్ పేనల్', email:'ఇమెయిల్ చిరునామా', pass:'పాస్‌వర్డ్', login:'లాగిన్ చేయండి', back:'← వెబ్‌సైట్‌కు తిరిగి' }
+};
+
+let lang = 'en';
+
+function setLang(l, btn) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const t = LABELS[l];
+  document.getElementById('adminLabel').textContent = t.admin;
+  document.getElementById('emailLabel').textContent = t.email;
+  document.getElementById('passLabel').textContent = t.pass;
+  document.getElementById('loginBtn').textContent = t.login;
+  document.querySelector('.back-link').textContent = t.back;
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const err = document.getElementById('errorMsg');
+  btn.disabled = true;
+  btn.textContent = 'Logging in...';
+  err.style.display = 'none';
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      localStorage.setItem('taj_token', data.token);
+      localStorage.setItem('taj_admin', JSON.stringify(data.admin));
+      window.location.href = 'dashboard.html';
+    } else {
+      throw new Error(data.message);
+    }
+  } catch (error) {
+    err.textContent = error.message || 'Login failed. Check your credentials.';
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = LABELS[lang].login;
+  }
+}
+
+// Redirect if already logged in
+if (localStorage.getItem('taj_token')) window.location.href = 'dashboard.html';
+</script>
+</body>
+</html>
